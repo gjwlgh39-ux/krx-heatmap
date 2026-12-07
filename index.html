@@ -15,50 +15,50 @@
     --border: #243047;
     --text: #f1f5f9;
     --muted: #8b9bb4;
-    --up: #e11d48;
-    --down: #2563eb;
     --foreign: #f59e0b;
     --inst: #a855f7;
     --retail: #38bdf8;
-    --green: #10b981;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
     background: var(--bg);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
-    padding-bottom: 72px;
+    padding-bottom: 48px;
     overflow-x: hidden;
   }
+
+  .app-wrap { max-width: 1120px; margin: 0 auto; }
 
   header {
     position: sticky; top: 0; z-index: 40;
     background: rgba(9, 13, 22, 0.94);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
-    padding: 10px 14px;
+    padding: 10px 12px;
   }
+  .header-inner { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 7px; }
   .top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .brand { font-size: 16px; font-weight: 900; letter-spacing: -0.5px; display: flex; align-items: center; gap: 6px; }
+  .brand { font-size: 15px; font-weight: 900; letter-spacing: -0.5px; display: flex; align-items: center; gap: 6px; }
   .brand span.ver { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: #1e293b; color: #38bdf8; }
 
-  .mode-btn {
-    display: flex; align-items: center; gap: 6px;
+  .top-controls { display: flex; gap: 6px; align-items: center; }
+  .pill-btn {
+    display: flex; align-items: center; gap: 5px;
     background: var(--card); border: 1px solid var(--border); color: var(--text);
-    padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer;
+    padding: 5px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer;
+    white-space: nowrap;
   }
+  .pill-btn.sound-on { border-color: #10b981; color: #6ee7b7; }
   .dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; }
   .dot.live { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
   .dot.loading { background: #f59e0b; }
 
-  .sub-row {
-    display: flex; justify-content: space-between; align-items: center;
-    margin-top: 7px; font-size: 11px; color: var(--muted); gap: 6px;
-  }
+  .sub-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); gap: 6px; }
   .actions { display: flex; gap: 6px; }
   .btn-sm {
     background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
-    padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;
+    padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
   }
   .btn-rainbow {
     background: linear-gradient(90deg, #ec4899, #8b5cf6, #06b6d4);
@@ -66,17 +66,20 @@
   }
 
   .summary-grid {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-    padding: 10px 14px 4px;
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
+    padding: 10px 12px 4px;
   }
+  @media (min-width: 560px) { .summary-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; } }
   .sum-box {
     background: var(--panel); border: 1px solid var(--border);
-    border-radius: 8px; padding: 8px 6px; text-align: center;
+    border-radius: 8px; padding: 7px 10px;
+    display: flex; justify-content: space-between; align-items: center;
   }
-  .sum-lbl { font-size: 10px; color: var(--muted); margin-bottom: 3px; font-weight: 600; }
-  .sum-val { font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  @media (min-width: 560px) { .sum-box { flex-direction: column; justify-content: center; padding: 8px 6px; gap: 3px; } }
+  .sum-lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .sum-val { font-size: 13px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-  .tabs { display: flex; gap: 6px; padding: 8px 14px 4px; }
+  .tabs { display: flex; gap: 6px; padding: 8px 12px 4px; }
   .tab {
     flex: 1; text-align: center; padding: 8px 6px; border-radius: 8px;
     background: var(--panel); border: 1px solid var(--border);
@@ -84,10 +87,7 @@
   }
   .tab.active { background: #1e293b; color: #fff; border-color: #475569; }
 
-  .filter-bar {
-    display: flex; gap: 6px; padding: 6px 14px 4px;
-    overflow-x: auto; scrollbar-width: none;
-  }
+  .filter-bar { display: flex; gap: 6px; padding: 6px 12px 4px; overflow-x: auto; scrollbar-width: none; }
   .filter-bar::-webkit-scrollbar { display: none; }
   .f-chip {
     white-space: nowrap; padding: 5px 10px; border-radius: 999px;
@@ -96,63 +96,60 @@
   }
   .f-chip.active { background: #2563eb; color: #fff; border-color: #3b82f6; }
 
-  .container { padding: 8px 14px; }
+  .container { padding: 8px 12px; }
+  .heatmap-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 600px) { .heatmap-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; align-items: start; } }
 
-  .sector-card {
-    background: var(--panel); border: 1px solid var(--border);
-    border-radius: 12px; padding: 10px; margin-bottom: 12px;
-  }
+  .sector-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
   .sector-head {
     display: flex; justify-content: space-between; align-items: center;
     margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #1e293b;
   }
   .sector-name { font-size: 13px; font-weight: 900; color: #f8fafc; }
-  .sector-meta { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .sector-meta { font-size: 11px; color: var(--muted); font-weight: 600; white-space: nowrap; }
 
-  .treemap { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .tile {
-    position: relative; border-radius: 9px; padding: 9px 10px;
+    position: relative; border-radius: 9px; padding: 9px;
     border: 1px solid rgba(255,255,255,0.1);
     cursor: pointer; display: flex; flex-direction: column; justify-content: space-between;
-    min-height: 104px; transition: transform 0.12s ease, opacity 0.2s ease; overflow: hidden;
+    min-height: 98px; transition: transform 0.12s ease, opacity 0.2s ease; overflow: hidden;
   }
+  .tile.span-full { grid-column: span 2; min-height: 92px; }
   .tile:active { transform: scale(0.98); }
-  .tile.dimmed { opacity: 0.22; filter: grayscale(60%); }
+  .tile.dimmed { opacity: 0.2; filter: grayscale(65%); }
 
   @keyframes rainbowGlow {
-    0% { box-shadow: 0 0 0 2px #ff0080, 0 0 14px rgba(255,0,128,0.65); border-color: #ff0080; }
-    33% { box-shadow: 0 0 0 2px #00dfd8, 0 0 14px rgba(0,223,216,0.65); border-color: #00dfd8; }
-    66% { box-shadow: 0 0 0 2px #facc15, 0 0 14px rgba(250,204,21,0.65); border-color: #facc15; }
-    100% { box-shadow: 0 0 0 2px #ff0080, 0 0 14px rgba(255,0,128,0.65); border-color: #ff0080; }
+    0% { box-shadow: 0 0 0 2px #ff0080, 0 0 12px rgba(255,0,128,0.6); border-color: #ff0080; }
+    33% { box-shadow: 0 0 0 2px #00dfd8, 0 0 12px rgba(0,223,216,0.6); border-color: #00dfd8; }
+    66% { box-shadow: 0 0 0 2px #facc15, 0 0 12px rgba(250,204,21,0.6); border-color: #facc15; }
+    100% { box-shadow: 0 0 0 2px #ff0080, 0 0 12px rgba(255,0,128,0.6); border-color: #ff0080; }
   }
   .tile.srim-buy { animation: rainbowGlow 2.4s linear infinite; z-index: 2; }
 
-  .badges { display: flex; gap: 4px; position: absolute; top: 6px; right: 6px; }
-  .badge { font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 4px; color: #fff; }
-  .b-srim { background: linear-gradient(90deg, #f43f5e, #8b5cf6, #06b6d4); }
-  .b-rsi { background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.2); }
-
-  .t-top { padding-right: 48px; margin-bottom: 4px; }
+  .t-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 4px; }
   .t-name { font-size: 13px; font-weight: 900; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .t-mid { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
-  .t-price { font-size: 13px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
-  .t-rate { font-size: 12px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+  .badges { display: flex; gap: 3px; flex-shrink: 0; }
+  .badge { font-size: 9px; font-weight: 800; padding: 2px 4px; border-radius: 4px; color: #fff; white-space: nowrap; }
+  .b-srim { background: linear-gradient(90deg, #f43f5e, #8b5cf6, #06b6d4); }
+  .b-rsi { background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.2); }
+
+  .t-mid { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; margin-bottom: 6px; }
+  .t-price { font-size: 13px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .t-rate { font-size: 12px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
   .supply-bars { display: flex; flex-direction: column; gap: 3px; }
   .s-row { display: flex; align-items: center; gap: 4px; font-size: 10px; }
-  .s-lbl { width: 12px; font-weight: 800; color: rgba(255,255,255,0.9); text-align: center; }
-  .s-track { flex: 1; height: 5px; background: rgba(0,0,0,0.38); border-radius: 3px; overflow: hidden; }
+  .s-lbl { width: 11px; font-weight: 800; color: rgba(255,255,255,0.9); text-align: center; flex-shrink: 0; }
+  .s-track { flex: 1; height: 5px; background: rgba(0,0,0,0.38); border-radius: 3px; overflow: hidden; min-width: 24px; }
   .s-fill { height: 100%; border-radius: 3px; transition: width 0.3s ease; }
-  .s-val { width: 40px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; color: rgba(255,255,255,0.92); }
+  .s-val { width: 38px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; color: rgba(255,255,255,0.92); white-space: nowrap; flex-shrink: 0; }
 
-  .list-card {
-    background: var(--panel); border: 1px solid var(--border);
-    border-radius: 12px; padding: 12px; margin-bottom: 10px;
-  }
+  .list-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
   .list-title { font-size: 13px; font-weight: 900; margin-bottom: 8px; display: flex; justify-content: space-between; }
   .list-row {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 9px 0; border-bottom: 1px solid #1e293b; cursor: pointer;
+    padding: 9px 0; border-bottom: 1px solid #1e293b; cursor: pointer; gap: 8px;
   }
   .list-row:last-child { border-bottom: none; }
 
@@ -162,7 +159,7 @@
   }
   .modal-bg.open { display: flex; }
   .modal {
-    width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto;
+    width: 100%; max-width: 460px; max-height: 88vh; overflow-y: auto;
     background: #0f172a; border: 1px solid #334155; border-radius: 16px; padding: 16px;
     box-shadow: 0 24px 60px rgba(0,0,0,0.7);
   }
@@ -171,10 +168,7 @@
   .m-name { font-size: 18px; font-weight: 900; }
   .m-code { font-size: 11px; color: var(--muted); }
   .m-price-box { text-align: right; }
-  .m-sec {
-    background: #161f30; border: 1px solid #243047; border-radius: 10px;
-    padding: 10px; margin-bottom: 10px;
-  }
+  .m-sec { background: #161f30; border: 1px solid #243047; border-radius: 10px; padding: 10px; margin-bottom: 10px; }
   .m-sec-title { font-size: 11px; font-weight: 800; color: #94a3b8; margin-bottom: 8px; }
   .m-row { display: flex; justify-content: space-between; font-size: 12px; padding: 5px 0; border-bottom: 1px solid #1e293b; }
   .m-row:last-child { border-bottom: none; }
@@ -202,42 +196,52 @@
 <body>
 
 <header>
-  <div class="top-row">
-    <div class="brand">🔥 KRX 수급 트리맵 <span class="ver">LIVE</span></div>
-    <button class="mode-btn" onclick="toggleMode()">
-      <span id="modeDot" class="dot live"></span>
-      <span id="modeText">실시간 네이버</span>
-    </button>
-  </div>
-  <div class="sub-row">
-    <span id="lastUpdate">데이터 연결 중...</span>
-    <div class="actions">
-      <button class="btn-sm" onclick="refreshData()">🔄 갱신</button>
-      <button class="btn-sm btn-rainbow" onclick="triggerTestPopup()">✨ 매수시그널</button>
+  <div class="header-inner">
+    <div class="top-row">
+      <div class="brand">🔥 KRX 수급 트리맵 <span class="ver">LIVE</span></div>
+      <div class="top-controls">
+        <button id="soundBtn" class="pill-btn sound-on" onclick="toggleSound()">
+          <span id="soundIcon">🔊</span>
+          <span id="soundText">알림 ON</span>
+        </button>
+        <button class="pill-btn" onclick="toggleMode()">
+          <span id="modeDot" class="dot live"></span>
+          <span id="modeText">실시간 네이버</span>
+        </button>
+      </div>
+    </div>
+    <div class="sub-row">
+      <span id="lastUpdate">데이터 연결 중...</span>
+      <div class="actions">
+        <button class="btn-sm" onclick="refreshData()">🔄 갱신</button>
+        <button class="btn-sm btn-rainbow" onclick="triggerTestPopup()">✨ 시그널+소리</button>
+      </div>
     </div>
   </div>
 </header>
 
-<div class="summary-grid" id="summaryGrid"></div>
+<div class="app-wrap">
+  <div class="summary-grid" id="summaryGrid"></div>
 
-<div class="tabs">
-  <div class="tab active" onclick="switchTab('heatmap', this)">트리맵 히트맵</div>
-  <div class="tab" onclick="switchTab('themes', this)">급상승 테마</div>
-  <div class="tab" onclick="switchTab('alerts', this)">조건 알림</div>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('heatmap', this)">트리맵 히트맵</div>
+    <div class="tab" onclick="switchTab('themes', this)">급상승 테마</div>
+    <div class="tab" onclick="switchTab('alerts', this)">조건 알림</div>
+  </div>
+
+  <div class="filter-bar" id="filterBar">
+    <button class="f-chip active" onclick="setFilter('all', this)">전체</button>
+    <button class="f-chip" onclick="setFilter('twin', this)">🔥 외인+기관 쌍끌이</button>
+    <button class="f-chip" onclick="setFilter('srim', this)">✨ S-RIM 저평가</button>
+    <button class="f-chip" onclick="setFilter('foreign', this)">외인 순매수</button>
+    <button class="f-chip" onclick="setFilter('inst', this)">기관 순매수</button>
+    <button class="f-chip" onclick="setFilter('oversold', this)">RSI 과매도(≤35)</button>
+  </div>
+
+  <div id="view-heatmap" class="container"></div>
+  <div id="view-themes" class="container" style="display:none;"></div>
+  <div id="view-alerts" class="container" style="display:none;"></div>
 </div>
-
-<div class="filter-bar" id="filterBar">
-  <button class="f-chip active" onclick="setFilter('all', this)">전체</button>
-  <button class="f-chip" onclick="setFilter('twin', this)">🔥 외인+기관 쌍끌이</button>
-  <button class="f-chip" onclick="setFilter('srim', this)">✨ S-RIM 저평가</button>
-  <button class="f-chip" onclick="setFilter('foreign', this)">외인 순매수</button>
-  <button class="f-chip" onclick="setFilter('inst', this)">기관 순매수</button>
-  <button class="f-chip" onclick="setFilter('oversold', this)">RSI 과매도(≤35)</button>
-</div>
-
-<div id="view-heatmap" class="container"></div>
-<div id="view-themes" class="container" style="display:none;"></div>
-<div id="view-alerts" class="container" style="display:none;"></div>
 
 <div id="modalBg" class="modal-bg" onclick="if(event.target===this) closeModal()">
   <div id="modalBox" class="modal">
@@ -264,21 +268,58 @@ const STOCKS = [
 
   { code:"005380", name:"현대차", sector:"자동차·해운·방산", mcap:52, price:248000, changeRate:0.8, rsi:44, supply:{foreign:110, inst:45, retail:-140}, equity:980000, roes:[11.5, 13.8, 14.2], shares:20941, treasury:950 },
   { code:"000270", name:"기아", sector:"자동차·해운·방산", mcap:41, price:104000, changeRate:-0.5, rsi:39, supply:{foreign:68, inst:22, retail:-85}, equity:490000, roes:[16.0, 19.5, 20.1], shares:39767, treasury:600 },
-  { code:"012450", name:"한화에어로스페이스", sector:"자동차·해운·방산", mcap:19, price:380000, changeRate:2.9, rsi:58, supply:{foreign:85, inst:64, retail:-142}, equity:45000, roes:[12.5, 16.0, 21.5], shares:4558, treasury:100 },
+  { code:"012450", name:"한화에어로", sector:"자동차·해운·방산", mcap:19, price:380000, changeRate:2.9, rsi:58, supply:{foreign:85, inst:64, retail:-142}, equity:45000, roes:[12.5, 16.0, 21.5], shares:4558, treasury:100 },
   { code:"011200", name:"HMM", sector:"자동차·해운·방산", mcap:16, price:18400, changeRate:2.1, rsi:53, supply:{foreign:35, inst:28, retail:-60}, equity:250000, roes:[12.0, 7.5, 10.2], shares:88100, treasury:0 },
 
   { code:"373220", name:"LG에너지솔루션", sector:"2차전지·전력", mcap:92, price:395000, changeRate:-2.3, rsi:34, supply:{foreign:-120, inst:-65, retail:175}, equity:215000, roes:[6.5, 5.2, 4.8], shares:23400, treasury:0 },
-  { code:"267260", name:"HD현대일렉트릭", sector:"2차전지·전력", mcap:13, price:342000, changeRate:4.6, rsi:68, supply:{foreign:95, inst:78, retail:-165}, equity:13500, roes:[18.0, 26.0, 32.0], shares:3605, treasury:10 },
+  { code:"267260", name:"HD현대일렉", sector:"2차전지·전력", mcap:13, price:342000, changeRate:4.6, rsi:68, supply:{foreign:95, inst:78, retail:-165}, equity:13500, roes:[18.0, 26.0, 32.0], shares:3605, treasury:10 },
 
-  { code:"207940", name:"삼성바이오로직스", sector:"바이오·플랫폼·금융", mcap:70, price:985000, changeRate:-0.9, rsi:49, supply:{foreign:40, inst:-25, retail:-12}, equity:102000, roes:[9.8, 10.5, 11.2], shares:7117, treasury:0 },
+  { code:"207940", name:"삼성바이오", sector:"바이오·플랫폼·금융", mcap:70, price:985000, changeRate:-0.9, rsi:49, supply:{foreign:40, inst:-25, retail:-12}, equity:102000, roes:[9.8, 10.5, 11.2], shares:7117, treasury:0 },
   { code:"105560", name:"KB금융", sector:"바이오·플랫폼·금융", mcap:35, price:89000, changeRate:1.7, rsi:55, supply:{foreign:92, inst:54, retail:-138}, equity:590000, roes:[8.8, 9.1, 9.6], shares:39350, treasury:1800 },
   { code:"035420", name:"NAVER", sector:"바이오·플랫폼·금융", mcap:31, price:192000, changeRate:1.5, rsi:51, supply:{foreign:74, inst:52, retail:-120}, equity:245000, roes:[5.8, 7.4, 8.9], shares:16240, treasury:1100 }
 ];
 
 const K_RATE = 8.5;
 let isLive = true;
+let soundEnabled = true;
 let activeFilter = "all";
 let timer = null;
+let audioCtx = null;
+let lastAlertSig = "";
+
+function playAlertTone(kind = "signal") {
+  if (!soundEnabled) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+
+    const now = audioCtx.currentTime;
+    const notes = kind === "toggle" ? [660] : [587.33, 880];
+    notes.forEach((freq, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+      gain.gain.setValueAtTime(0.001, now + idx * 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.12 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.12 + 0.24);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + idx * 0.12);
+      osc.stop(now + idx * 0.12 + 0.25);
+    });
+  } catch {}
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  const btn = document.getElementById("soundBtn");
+  document.getElementById("soundIcon").innerText = soundEnabled ? "🔊" : "🔇";
+  document.getElementById("soundText").innerText = soundEnabled ? "알림 ON" : "알림 OFF";
+  btn.className = "pill-btn" + (soundEnabled ? " sound-on" : "");
+  if (soundEnabled) playAlertTone("toggle");
+}
 
 function calcSRIM(s) {
   const weightedRoe = (s.roes[2] * 3 + s.roes[1] * 2 + s.roes[0] * 1) / 6;
@@ -318,6 +359,15 @@ function matchesFilter(s) {
   return true;
 }
 
+function checkAutoAlert() {
+  const signals = STOCKS.filter(s => calcSRIM(s).isBuy || (s.supply.foreign >= 150 && s.supply.inst >= 80));
+  const sigKey = signals.map(s => s.code).join(",");
+  if (sigKey && sigKey !== lastAlertSig) {
+    lastAlertSig = sigKey;
+    playAlertTone("signal");
+  }
+}
+
 function renderSummary() {
   const fTotal = STOCKS.reduce((a, b) => a + b.supply.foreign, 0);
   const iTotal = STOCKS.reduce((a, b) => a + b.supply.inst, 0);
@@ -339,16 +389,16 @@ function renderHeatmap() {
   const sectors = [...new Set(STOCKS.map(s => s.sector))];
   const container = document.getElementById("view-heatmap");
 
-  container.innerHTML = sectors.map(sec => {
+  const cards = sectors.map(sec => {
     const list = STOCKS.filter(s => s.sector === sec).sort((a, b) => b.mcap - a.mcap);
-    const totalMcap = list.reduce((a, b) => a + b.mcap, 0);
     const fSum = Math.round(list.reduce((a, b) => a + b.supply.foreign, 0));
     const iSum = Math.round(list.reduce((a, b) => a + b.supply.inst, 0));
+    const hasOddCount = list.length % 2 === 1;
 
-    const tiles = list.map(s => {
+    const tiles = list.map((s, idx) => {
       const srim = calcSRIM(s);
       const matched = matchesFilter(s);
-      const weight = Math.max(38, Math.min(100, Math.round((s.mcap / totalMcap) * 145)));
+      const isHero = hasOddCount && idx === 0;
       const maxSup = Math.max(50, Math.abs(s.supply.foreign), Math.abs(s.supply.inst), Math.abs(s.supply.retail));
 
       const bar = (lbl, val, color) => {
@@ -362,18 +412,18 @@ function renderHeatmap() {
       };
 
       return `
-        <div class="tile ${srim.isBuy ? 'srim-buy' : ''} ${matched ? '' : 'dimmed'}"
-             style="flex: ${Math.max(1, Math.round(s.mcap / 15))} 1 ${weight}%; background:${getTileBg(s.changeRate)};"
+        <div class="tile ${isHero ? 'span-full' : ''} ${srim.isBuy ? 'srim-buy' : ''} ${matched ? '' : 'dimmed'}"
+             style="background:${getTileBg(s.changeRate)};"
              onclick="openDetail('${s.code}')">
-          <div class="badges">
-            ${srim.isBuy ? '<span class="badge b-srim">S-RIM</span>' : ''}
-            <span class="badge b-rsi">RSI ${Math.round(s.rsi)}</span>
-          </div>
           <div class="t-top">
             <div class="t-name">${s.name}</div>
+            <div class="badges">
+              ${srim.isBuy ? '<span class="badge b-srim">S-RIM</span>' : ''}
+              <span class="badge b-rsi">R${Math.round(s.rsi)}</span>
+            </div>
           </div>
           <div class="t-mid">
-            <span class="t-price">${s.price.toLocaleString()}원</span>
+            <span class="t-price">${s.price.toLocaleString()}</span>
             <span class="t-rate">${s.changeRate > 0 ? '+' : ''}${s.changeRate.toFixed(2)}%</span>
           </div>
           <div class="supply-bars">
@@ -388,11 +438,13 @@ function renderHeatmap() {
       <div class="sector-card">
         <div class="sector-head">
           <span class="sector-name">${sec}</span>
-          <span class="sector-meta">외인 ${fSum > 0 ? '+' : ''}${fSum}억 · 기관 ${iSum > 0 ? '+' : ''}${iSum}억</span>
+          <span class="sector-meta">외 ${fSum > 0 ? '+' : ''}${fSum}억 · 기 ${iSum > 0 ? '+' : ''}${iSum}억</span>
         </div>
-        <div class="treemap">${tiles}</div>
+        <div class="tile-grid">${tiles}</div>
       </div>`;
   }).join("");
+
+  container.innerHTML = `<div class="heatmap-grid">${cards}</div>`;
 }
 
 function renderThemes() {
@@ -433,7 +485,7 @@ function renderAlerts() {
         const r = calcSRIM(s);
         return `<div class="list-row" onclick="openDetail('${s.code}')">
           <div><b>${s.name}</b> <span style="font-size:11px;color:var(--muted)">${s.price.toLocaleString()}원</span></div>
-          <div style="color:#34d399;font-weight:800;font-size:12px;">적정가 ${r.fairPrice.toLocaleString()}원 (할인 ${r.discount}%)</div>
+          <div style="color:#34d399;font-weight:800;font-size:12px;">적정가 ${r.fairPrice.toLocaleString()}원 (-${r.discount}%)</div>
         </div>`;
       }).join("") : '<div style="font-size:12px;color:var(--muted);padding:6px 0;">해당 종목 없음</div>'}
     </div>
@@ -510,6 +562,7 @@ function openDetail(code, isTestPopup = false) {
 
 function closeModal() { document.getElementById("modalBg").classList.remove("open"); }
 function triggerTestPopup() {
+  playAlertTone("signal");
   const target = STOCKS.find(s => calcSRIM(s).isBuy) || STOCKS[0];
   openDetail(target.code, true);
 }
@@ -552,6 +605,7 @@ async function fetchLive() {
     if (updated === 0) throw new Error("데이터 비어있음");
     dot.className = "dot live";
     document.getElementById("lastUpdate").innerText = `실시간 갱신: ${new Date().toLocaleTimeString()} (${updated}종목)`;
+    checkAutoAlert();
   } catch (e) {
     dot.className = "dot";
     document.getElementById("lastUpdate").innerText = `연결 실패 (${e.message})`;
@@ -569,6 +623,7 @@ function runSimulation() {
     s.supply.retail = Number((-s.supply.foreign - s.supply.inst).toFixed(1));
   });
   document.getElementById("lastUpdate").innerText = `시뮬레이션: ${new Date().toLocaleTimeString()}`;
+  checkAutoAlert();
   renderAll();
 }
 
