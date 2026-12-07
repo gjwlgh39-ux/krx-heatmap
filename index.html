@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#0b0f17" />
+<title>KRX 수급 & S-RIM 히트맵</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --card: #131926;
+    --border: #232c3d;
+    --text: #e6edf7;
+    --muted: #8b9bb4;
+    --up: #e11d48;
+    --down: #2563eb;
+    --flat: #334155;
+    --foreign: #f59e0b;
+    --inst: #a855f7;
+    --retail: #38bdf8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+    padding-bottom: 84px;
+    overflow-x: hidden;
+  }
+  header {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(11, 15, 23, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 14px;
+  }
+  .top-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .brand { font-size: 16px; font-weight: 800; letter-spacing: -0.4px; display: flex; align-items: center; gap: 6px; }
+  .status-pill {
+    font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    cursor: pointer; display: flex; align-items: center; gap: 5px;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; }
+  .dot.live { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+  .dot.loading { background: #f59e0b; }
+
+  .sub-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 8px; font-size: 11px; color: var(--muted); gap: 8px; flex-wrap: wrap;
+  }
+  .btn-sm {
+    background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
+    padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .btn-sm.rainbow-btn {
+    background: linear-gradient(90deg, #ec4899, #8b5cf6, #06b6d4);
+    border: none; color: #fff;
+  }
+
+  .tabs {
+    display: flex; gap: 6px; padding: 10px 14px 4px; overflow-x: auto;
+  }
+  .tab {
+    flex: 1; text-align: center; padding: 8px 10px; border-radius: 8px;
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .tab.active { background: #1e293b; color: #fff; border-color: #475569; }
+
+  .container { padding: 10px 14px; }
+  .sector-title {
+    font-size: 12px; font-weight: 800; color: #cbd5e1;
+    margin: 12px 0 8px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .sector-title span.meta { font-size: 11px; color: var(--muted); font-weight: 500; }
+
+  .grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+  }
+  @media (min-width: 640px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+
+  .tile {
+    position: relative; border-radius: 10px; padding: 10px;
+    border: 1px solid rgba(255,255,255,0.08);
+    cursor: pointer; transition: transform 0.12s ease;
+    overflow: hidden;
+  }
+  .tile:active { transform: scale(0.98); }
+
+  /* 사경인 S-RIM 저평가 무지개 네온 발광 */
+  @keyframes rainbowGlow {
+    0% { box-shadow: 0 0 0 2px #ff0080, 0 0 14px rgba(255,0,128,0.65); border-color: #ff0080; }
+    33% { box-shadow: 0 0 0 2px #00dfd8, 0 0 14px rgba(0,223,216,0.65); border-color: #00dfd8; }
+    66% { box-shadow: 0 0 0 2px #facc15, 0 0 14px rgba(250,204,21,0.65); border-color: #facc15; }
+    100% { box-shadow: 0 0 0 2px #ff0080, 0 0 14px rgba(255,0,128,0.65); border-color: #ff0080; }
+  }
+  .tile.srim-buy {
+    animation: rainbowGlow 2.4s linear infinite;
+  }
+  .srim-badge {
+    position: absolute; top: 6px; right: 6px;
+    font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 4px;
+    background: linear-gradient(90deg, #f43f5e, #8b5cf6, #06b6d4); color: #fff;
+  }
+
+  .t-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; padding-right: 36px; }
+  .t-name { font-size: 13px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .t-price { font-size: 13px; font-weight: 800; color: #fff; }
+  .t-rate { font-size: 12px; font-weight: 700; margin-bottom: 7px; display: flex; justify-content: space-between; }
+
+  .supply-bars { display: flex; flex-direction: column; gap: 3px; }
+  .s-row { display: flex; align-items: center; gap: 5px; font-size: 10px; }
+  .s-lbl { width: 12px; font-weight: 800; color: rgba(255,255,255,0.85); text-align: center; }
+  .s-track { flex: 1; height: 5px; background: rgba(0,0,0,0.35); border-radius: 3px; overflow: hidden; }
+  .s-fill { height: 100%; border-radius: 3px; transition: width 0.3s ease; }
+  .s-val { width: 38px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; color: rgba(255,255,255,0.9); }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px; margin-bottom: 10px;
+  }
+  .theme-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .theme-row:last-child { border-bottom: none; }
+
+  /* 모달 */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+    display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 400px; background: #111827;
+    border: 1px solid #334155; border-radius: 14px; padding: 16px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  }
+  .modal.rainbow-border { animation: rainbowGlow 2.4s linear infinite; }
+  .m-title { font-size: 16px; font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; }
+  .m-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; border-bottom: 1px solid #1f2937; }
+  .m-row:last-child { border-bottom: none; }
+  .close-btn {
+    width: 100%; margin-top: 12px; padding: 10px; border-radius: 8px;
+    border: none; background: #2563eb; color: #fff; font-weight: 700; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top-row">
+    <div class="brand">🔥 KRX 수급 히트맵</div>
+    <button id="modeBtn" class="status-pill" onclick="toggleMode()">
+      <span id="modeDot" class="dot live"></span>
+      <span id="modeText">실시간 네이버</span>
+    </button>
+  </div>
+  <div class="sub-bar">
+    <span id="lastUpdate">업데이트 대기중...</span>
+    <div style="display:flex; gap:6px;">
+      <button class="btn-sm" onclick="refreshData()">🔄 새로고침</button>
+      <button class="btn-sm rainbow-btn" onclick="triggerTestPopup()">✨ 시그널 테스트</button>
+    </div>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('heatmap', this)">히트맵</div>
+  <div class="tab" onclick="switchTab('themes', this)">급상승 테마</div>
+  <div class="tab" onclick="switchTab('alerts', this)">조건 알림</div>
+</div>
+
+<div id="view-heatmap" class="container"></div>
+<div id="view-themes" class="container" style="display:none;"></div>
+<div id="view-alerts" class="container" style="display:none;"></div>
+
+<div id="modalBg" class="modal-bg" onclick="if(event.target===this) closeModal()">
+  <div id="modalBox" class="modal">
+    <div class="m-title">
+      <span id="mTitle">종목 상세</span>
+      <span id="mBadge" style="font-size:12px;"></span>
+    </div>
+    <div id="mBody"></div>
+    <button class="close-btn" onclick="closeModal()">닫기</button>
+  </div>
+</div>
+
+<script>
+// 기본 종목 + 사경인 S-RIM 기초 데이터 (지배주주지분 억원, 3개년 ROE %, 발행주식수 만주, 자사주 만주, 요구수익률 k=8.5%)
+const STOCKS = [
+  { code:"005930", name:"삼성전자", sector:"반도체", price:72500, changeRate:1.2, rsi:48, supply:{foreign:185, inst:92, retail:-260}, equity:3600000, roes:[9.2, 8.1, 11.4], shares:596978, treasury:0 },
+  { code:"000660", name:"SK하이닉스", sector:"반도체", price:215000, changeRate:3.4, rsi:61, supply:{foreign:320, inst:145, retail:-450}, equity:650000, roes:[14.5, 18.2, 24.0], shares:72800, treasury:1500 },
+  { code:"042700", name:"한미반도체", sector:"반도체", price:118000, changeRate:-1.8, rsi:42, supply:{foreign:-42, inst:-18, retail:55}, equity:6200, roes:[21.0, 26.5, 31.0], shares:9700, treasury:200 },
+  { code:"005380", name:"현대차", sector:"자동차·조선", price:248000, changeRate:0.8, rsi:44, supply:{foreign:110, inst:45, retail:-140}, equity:980000, roes:[11.5, 13.8, 14.2], shares:20941, treasury:950 },
+  { code:"000270", name:"기아", sector:"자동차·조선", price:104000, changeRate:-0.5, rsi:39, supply:{foreign:68, inst:22, retail:-85}, equity:490000, roes:[16.0, 19.5, 20.1], shares:39767, treasury:600 },
+  { code:"011200", name:"HMM", sector:"자동차·조선", price:18400, changeRate:2.1, rsi:53, supply:{foreign:35, inst:28, retail:-60}, equity:250000, roes:[12.0, 7.5, 10.2], shares:88100, treasury:0 },
+  { code:"373220", name:"LG에너지솔루션", sector:"2차전지·전력", price:395000, changeRate:-2.3, rsi:36, supply:{foreign:-120, inst:-65, retail:175}, equity:215000, roes:[6.5, 5.2, 4.8], shares:23400, treasury:0 },
+  { code:"267260", name:"HD현대일렉트릭", sector:"2차전지·전력", price:342000, changeRate:4.6, rsi:68, supply:{foreign:95, inst:78, retail:-165}, equity:13500, roes:[18.0, 26.0, 32.0], shares:3605, treasury:10 },
+  { code:"035420", name:"NAVER", sector:"플랫폼·바이오", price:192000, changeRate:1.5, rsi:51, supply:{foreign:74, inst:52, retail:-120}, equity:245000, roes:[5.8, 7.4, 8.9], shares:16240, treasury:1100 },
+  { code:"207940", name:"삼성바이오로직스", sector:"플랫폼·바이오", price:985000, changeRate:-0.9, rsi:49, supply:{foreign:40, inst:-25, retail:-12}, equity:102000, roes:[9.8, 10.5, 11.2], shares:7117, treasury:0 }
+];
+
+const K_RATE = 8.5; // BBB- 5년 회사채 수익률 가정(%)
+let isLive = true;
+let timer = null;
+
+// 사경인 S-RIM 계산 (3:2:1 가중평균 ROE, 자사주 차감, ROE <= k 예외처리)
+function calcSRIM(s) {
+  const weightedRoe = (s.roes[2] * 3 + s.roes[1] * 2 + s.roes[0] * 1) / 6;
+  const effShares = Math.max(1, s.shares - s.treasury); // 만주
+  const k = K_RATE / 100;
+  const roe = weightedRoe / 100;
+
+  // 기업가치(억원) = 자본 + 초과이익/k (단, ROE <= k이면 자본가치만 반영)
+  let firmValue = s.equity;
+  if (roe > k) {
+    const excessProfit = s.equity * (roe - k);
+    firmValue = s.equity + (excessProfit / k);
+  }
+  const fairPrice = Math.round((firmValue * 1e8) / (effShares * 1e4));
+  const discount = ((fairPrice - s.price) / fairPrice) * 100;
+  return {
+    weightedRoe: weightedRoe.toFixed(1),
+    fairPrice,
+    discount: discount.toFixed(1),
+    isBuy: s.price > 0 && s.price <= fairPrice * 0.85 // 적정가 대비 15% 이상 저평가 시 무지개 발광
+  };
+}
+
+function getTileBg(rate) {
+  const abs = Math.min(Math.abs(rate), 6);
+  const alpha = 0.22 + (abs / 6) * 0.55;
+  if (rate > 0.05) return `rgba(225, 29, 72, ${alpha.toFixed(2)})`;
+  if (rate < -0.05) return `rgba(37, 99, 235, ${alpha.toFixed(2)})`;
+  return `rgba(51, 65, 85, 0.45)`;
+}
+
+function renderHeatmap() {
+  const sectors = [...new Set(STOCKS.map(s => s.sector))];
+  const container = document.getElementById("view-heatmap");
+  container.innerHTML = sectors.map(sec => {
+    const list = STOCKS.filter(s => s.sector === sec);
+    const fSum = list.reduce((a, b) => a + b.supply.foreign, 0).toFixed(0);
+    const iSum = list.reduce((a, b) => a + b.supply.inst, 0).toFixed(0);
+    const tiles = list.map(s => {
+      const srim = calcSRIM(s);
+      const maxSup = Math.max(50, Math.abs(s.supply.foreign), Math.abs(s.supply.inst), Math.abs(s.supply.retail));
+      const bar = (lbl, val, color) => {
+        const pct = Math.min(100, Math.round((Math.abs(val) / maxSup) * 100));
+        const sign = val > 0 ? "+" : "";
+        return `
+          <div class="s-row">
+            <span class="s-lbl">${lbl}</span>
+            <div class="s-track"><div class="s-fill" style="width:${pct}%; background:${val >= 0 ? color : '#64748b'};"></div></div>
+            <span class="s-val">${sign}${val}억</span>
+          </div>`;
+      };
+      return `
+        <div class="tile ${srim.isBuy ? 'srim-buy' : ''}" style="background:${getTileBg(s.changeRate)}" onclick="openDetail('${s.code}')">
+          ${srim.isBuy ? '<div class="srim-badge">S-RIM 매수</div>' : ''}
+          <div class="t-head">
+            <div class="t-name">${s.name}</div>
+          </div>
+          <div class="t-rate">
+            <span class="t-price">${s.price.toLocaleString()}원</span>
+            <span>${s.changeRate > 0 ? '+' : ''}${s.changeRate.toFixed(2)}%</span>
+          </div>
+          <div class="supply-bars">
+            ${bar('외', s.supply.foreign, 'var(--foreign)')}
+            ${bar('기', s.supply.inst, 'var(--inst)')}
+            ${bar('개', s.supply.retail, 'var(--retail)')}
+          </div>
+        </div>`;
+    }).join("");
+    return `
+      <div class="sector-title">
+        <span>${sec}</span>
+        <span class="meta">외인 ${fSum > 0 ? '+' : ''}${fSum}억 · 기관 ${iSum > 0 ? '+' : ''}${iSum}억</span>
+      </div>
+      <div class="grid">${tiles}</div>`;
+  }).join("");
+}
+
+function renderThemes() {
+  const sectors = [...new Set(STOCKS.map(s => s.sector))].map(sec => {
+    const list = STOCKS.filter(s => s.sector === sec);
+    const avg = list.reduce((a, b) => a + b.changeRate, 0) / list.length;
+    const fSum = list.reduce((a, b) => a + b.supply.foreign, 0);
+    const iSum = list.reduce((a, b) => a + b.supply.inst, 0);
+    return { sec, avg, fSum, iSum };
+  }).sort((a, b) => b.avg - a.avg);
+
+  document.getElementById("view-themes").innerHTML = `
+    <div class="card">
+      <div style="font-size:13px;font-weight:800;margin-bottom:8px;">🔥 섹터별 강도 & 쌍끌이 수급</div>
+      ${sectors.map(t => `
+        <div class="theme-row">
+          <div>
+            <div style="font-weight:700;font-size:13px;">${t.sec}</div>
+            <div style="font-size:11px;color:var(--muted);">외인 ${t.fSum > 0 ? '+' : ''}${t.fSum.toFixed(0)}억 / 기관 ${t.iSum > 0 ? '+' : ''}${t.iSum.toFixed(0)}억</div>
+          </div>
+          <div style="font-weight:800;color:${t.avg >= 0 ? '#fb7185' : '#60a5fa'};">
+            ${t.avg > 0 ? '+' : ''}${t.avg.toFixed(2)}%
+          </div>
+        </div>`).join("")}
+    </div>`;
+}
+
+function renderAlerts() {
+  const buys = STOCKS.filter(s => calcSRIM(s).isBuy);
+  const twin = STOCKS.filter(s => s.supply.foreign > 30 && s.supply.inst > 20);
+  document.getElementById("view-alerts").innerHTML = `
+    <div class="card">
+      <div style="font-size:13px;font-weight:800;margin-bottom:8px;">✨ S-RIM 저평가 매수 구간 (15%+ 할인)</div>
+      ${buys.length ? buys.map(s => {
+        const r = calcSRIM(s);
+        return `<div class="theme-row" onclick="openDetail('${s.code}')"><span>${s.name}</span><span style="color:#34d399;font-weight:700;">적정가 ${r.fairPrice.toLocaleString()}원 (-${r.discount}%)</span></div>`;
+      }).join("") : '<div style="font-size:12px;color:var(--muted);">해당 종목 없음</div>'}
+    </div>
+    <div class="card">
+      <div style="font-size:13px;font-weight:800;margin-bottom:8px;">🚀 외인+기관 쌍끌이 순매수</div>
+      ${twin.length ? twin.map(s => `
+        <div class="theme-row" onclick="openDetail('${s.code}')"><span>${s.name}</span><span style="color:#fbbf24;font-weight:700;">외 +${s.supply.foreign}억 / 기 +${s.supply.inst}억</span></div>`
+      ).join("") : '<div style="font-size:12px;color:var(--muted);">해당 종목 없음</div>'}
+    </div>`;
+}
+
+function openDetail(code, isTestPopup = false) {
+  const s = STOCKS.find(x => x.code === code) || STOCKS[0];
+  const r = calcSRIM(s);
+  const box = document.getElementById("modalBox");
+  box.className = "modal" + (r.isBuy || isTestPopup ? " rainbow-border" : "");
+  document.getElementById("mTitle").innerText = `${s.name} (${s.code})`;
+  document.getElementById("mBadge").innerHTML = r.isBuy ? '<span style="color:#34d399;">✨ S-RIM 매수적기</span>' : '';
+  document.getElementById("mBody").innerHTML = `
+    <div class="m-row"><span>현재가</span><b>${s.price.toLocaleString()}원 (${s.changeRate > 0 ? '+' : ''}${s.changeRate.toFixed(2)}%)</b></div>
+    <div class="m-row"><span>사경인 S-RIM 적정가</span><b style="color:#38bdf8;">${r.fairPrice.toLocaleString()}원</b></div>
+    <div class="m-row"><span>가중평균 ROE (3:2:1)</span><b>${r.weightedRoe}% (요구수익률 ${K_RATE}%)</b></div>
+    <div class="m-row"><span>괴리율(안전마진)</span><b>${r.discount}%</b></div>
+    <div class="m-row"><span>일봉 RSI(14)</span><b>${s.rsi}</b></div>
+    <div class="m-row"><span>수급 (외/기/개)</span><b>${s.supply.foreign} / ${s.supply.inst} / ${s.supply.retail}억</b></div>
+  `;
+  document.getElementById("modalBg").classList.add("open");
+}
+
+function closeModal() { document.getElementById("modalBg").classList.remove("open"); }
+function triggerTestPopup() {
+  const target = STOCKS.find(s => calcSRIM(s).isBuy) || STOCKS[0];
+  openDetail(target.code, true);
+}
+
+function switchTab(name, el) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  el.classList.add("active");
+  ["heatmap", "themes", "alerts"].forEach(v => {
+    document.getElementById("view-" + v).style.display = v === name ? "block" : "none";
+  });
+}
+
+async function fetchLive() {
+  const dot = document.getElementById("modeDot");
+  dot.className = "dot loading";
+  try {
+    const codes = STOCKS.map(s => s.code).join(",");
+    const res = await fetch(`/api/quotes?codes=${codes}`);
+    if (!res.ok) throw new Error("API 응답 오류");
+    const json = await res.json();
+    STOCKS.forEach(s => {
+      const d = json.data?.[s.code];
+      if (d && !d.error && d.price > 0) {
+        s.price = d.price;
+        s.changeRate = d.changeRate;
+        s.supply = d.supply;
+        s.rsi = d.rsi;
+      }
+    });
+    dot.className = "dot live";
+    document.getElementById("lastUpdate").innerText = `실시간 갱신: ${new Date().toLocaleTimeString()}`;
+  } catch (e) {
+    dot.className = "dot";
+    document.getElementById("lastUpdate").innerText = `연결 실패 (시뮬레이션 표시)`;
+  }
+  renderAll();
+}
+
+function runSimulation() {
+  STOCKS.forEach(s => {
+    const delta = (Math.random() - 0.49) * 0.6;
+    s.changeRate = Number((s.changeRate + delta).toFixed(2));
+    s.price = Math.max(1000, Math.round(s.price * (1 + delta / 100) / 100) * 100);
+    s.supply.foreign = Number((s.supply.foreign + (Math.random() - 0.5) * 12).toFixed(1));
+    s.supply.inst = Number((s.supply.inst + (Math.random() - 0.5) * 8).toFixed(1));
+    s.supply.retail = Number((-s.supply.foreign - s.supply.inst).toFixed(1));
+  });
+  document.getElementById("lastUpdate").innerText = `시뮬레이션: ${new Date().toLocaleTimeString()}`;
+  renderAll();
+}
+
+function renderAll() { renderHeatmap(); renderThemes(); renderAlerts(); }
+
+function refreshData() { isLive ? fetchLive() : runSimulation(); }
+
+function toggleMode() {
+  isLive = !isLive;
+  document.getElementById("modeText").innerText = isLive ? "실시간 네이버" : "시뮬레이션";
+  document.getElementById("modeDot").className = isLive ? "dot live" : "dot";
+  startLoop();
+}
+
+function startLoop() {
+  if (timer) clearInterval(timer);
+  refreshData();
+  timer = setInterval(refreshData, isLive ? 15000 : 3000);
+}
+
+startLoop();
+</script>
+</body>
+</html>
