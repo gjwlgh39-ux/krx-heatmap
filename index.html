@@ -285,7 +285,8 @@ let soundEnabled = true;
 let activeFilter = "all";
 let timer = null;
 let audioCtx = null;
-let lastAlertSig = "";
+let lastPopupSig = "";
+let isInitialLoad = true;
 
 function playAlertTone(kind = "signal") {
   if (!soundEnabled) return;
@@ -362,9 +363,20 @@ function matchesFilter(s) {
 function checkAutoAlert() {
   const signals = STOCKS.filter(s => calcSRIM(s).isBuy || (s.supply.foreign >= 150 && s.supply.inst >= 80));
   const sigKey = signals.map(s => s.code).join(",");
-  if (sigKey && sigKey !== lastAlertSig) {
-    lastAlertSig = sigKey;
+
+  if (isInitialLoad) {
+    isInitialLoad = false;
+    lastPopupSig = sigKey;
+    return;
+  }
+
+  if (signals.length && sigKey !== lastPopupSig) {
+    lastPopupSig = sigKey;
     playAlertTone("signal");
+    const modalAlreadyOpen = document.getElementById("modalBg").classList.contains("open");
+    if (!modalAlreadyOpen) {
+      openDetail(signals[0].code, true);
+    }
   }
 }
 
@@ -568,82 +580,4 @@ function triggerTestPopup() {
 }
 
 function switchTab(name, el) {
-  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-  el.classList.add("active");
-  document.getElementById("filterBar").style.display = name === "heatmap" ? "flex" : "none";
-  ["heatmap", "themes", "alerts"].forEach(v => {
-    document.getElementById("view-" + v).style.display = v === name ? "block" : "none";
-  });
-}
-
-function setFilter(f, el) {
-  activeFilter = f;
-  document.querySelectorAll(".f-chip").forEach(c => c.classList.remove("active"));
-  el.classList.add("active");
-  renderHeatmap();
-}
-
-async function fetchLive() {
-  const dot = document.getElementById("modeDot");
-  dot.className = "dot loading";
-  try {
-    const codes = STOCKS.map(s => s.code).join(",");
-    const res = await fetch(`/api/quotes?codes=${codes}`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const json = await res.json();
-    let updated = 0;
-    STOCKS.forEach(s => {
-      const d = json.data?.[s.code];
-      if (d && !d.error && d.price > 0) {
-        s.price = d.price;
-        s.changeRate = d.changeRate;
-        s.supply = d.supply;
-        s.rsi = d.rsi;
-        updated++;
-      }
-    });
-    if (updated === 0) throw new Error("데이터 비어있음");
-    dot.className = "dot live";
-    document.getElementById("lastUpdate").innerText = `실시간 갱신: ${new Date().toLocaleTimeString()} (${updated}종목)`;
-    checkAutoAlert();
-  } catch (e) {
-    dot.className = "dot";
-    document.getElementById("lastUpdate").innerText = `연결 실패 (${e.message})`;
-  }
-  renderAll();
-}
-
-function runSimulation() {
-  STOCKS.forEach(s => {
-    const delta = (Math.random() - 0.49) * 0.7;
-    s.changeRate = Number((s.changeRate + delta).toFixed(2));
-    s.price = Math.max(1000, Math.round(s.price * (1 + delta / 100) / 100) * 100);
-    s.supply.foreign = Number((s.supply.foreign + (Math.random() - 0.5) * 14).toFixed(1));
-    s.supply.inst = Number((s.supply.inst + (Math.random() - 0.5) * 9).toFixed(1));
-    s.supply.retail = Number((-s.supply.foreign - s.supply.inst).toFixed(1));
-  });
-  document.getElementById("lastUpdate").innerText = `시뮬레이션: ${new Date().toLocaleTimeString()}`;
-  checkAutoAlert();
-  renderAll();
-}
-
-function renderAll() { renderSummary(); renderHeatmap(); renderThemes(); renderAlerts(); }
-function refreshData() { isLive ? fetchLive() : runSimulation(); }
-
-function toggleMode() {
-  isLive = !isLive;
-  document.getElementById("modeText").innerText = isLive ? "실시간 네이버" : "시뮬레이션";
-  document.getElementById("modeDot").className = isLive ? "dot live" : "dot";
-  startLoop();
-}
-
-function startLoop() {
-  if (timer) clearInterval(timer);
-  refreshData();
-  timer = setInterval(refreshData, isLive ? 15000 : 3000);
-}
-
-startLoop();
-</script>
-</body>
-</html>
+  document.querySelectorAll(".tab").forEach(t
