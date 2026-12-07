@@ -1,4 +1,4 @@
-export default async function handler(req, res) {
+module.exports = async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   const codesParam = req.query.codes || "";
   const codes = codesParam.split(",").map(c => c.trim()).filter(Boolean);
@@ -8,7 +8,9 @@ export default async function handler(req, res) {
   }
 
   const headers = {
-    "User-Agent": "Mozilla/5.0 (Linux; Android 14; SM-S928N) AppleWebKit/537.36"
+    "User-Agent": "Mozilla/5.0 (Linux; Android 14; SM-S928N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+    "Referer": "https://m.stock.naver.com/",
+    "Accept": "application/json"
   };
 
   const toNum = (v) => {
@@ -59,4 +61,19 @@ export default async function handler(req, res) {
           const recent = deltas.slice(-14);
           const gains = recent.filter(d => d > 0).reduce((a, b) => a + b, 0) / 14;
           const losses = recent.filter(d => d < 0).reduce((a, b) => a + Math.abs(b), 0) / 14;
-          rsi = losses === 0 ? 100 : Number((100 - 100 / (1 + gains / losses)).
+          rsi = losses === 0 ? 100 : Number((100 - 100 / (1 + gains / losses)).toFixed(1));
+        }
+      } catch {}
+
+      return [code, { price, change, changeRate: rate, supply, rsi }];
+    } catch (err) {
+      return [code, { error: err.message }];
+    }
+  };
+
+  const entries = await Promise.all(codes.map(fetchOne));
+  return res.status(200).json({
+    timestamp: new Date().toISOString(),
+    data: Object.fromEntries(entries)
+  });
+};
