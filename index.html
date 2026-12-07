@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="theme-color" content="#090d16" />
-<title>KRX 수급 & S-RIM 트리맵</title>
+<title>KRX 수급 & S-RIM 풀버전 히트맵</title>
 <style>
   :root {
     --bg: #090d16;
@@ -18,29 +18,29 @@
     --foreign: #f59e0b;
     --inst: #a855f7;
     --retail: #38bdf8;
+    --green: #10b981;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
     background: var(--bg);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
-    padding-bottom: 48px;
+    padding-bottom: 56px;
     overflow-x: hidden;
   }
-
-  .app-wrap { max-width: 1120px; margin: 0 auto; }
+  .app-wrap { max-width: 1200px; margin: 0 auto; }
 
   header {
     position: sticky; top: 0; z-index: 40;
-    background: rgba(9, 13, 22, 0.94);
+    background: rgba(9, 13, 22, 0.95);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
     padding: 10px 12px;
   }
-  .header-inner { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 7px; }
-  .top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .header-inner { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 7px; }
+  .top-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
   .brand { font-size: 15px; font-weight: 900; letter-spacing: -0.5px; display: flex; align-items: center; gap: 6px; }
-  .brand span.ver { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: #1e293b; color: #38bdf8; }
+  .brand span.ver { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; background: #1e293b; color: #38bdf8; }
 
   .top-controls { display: flex; gap: 6px; align-items: center; }
   .pill-btn {
@@ -54,7 +54,7 @@
   .dot.live { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
   .dot.loading { background: #f59e0b; }
 
-  .sub-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); gap: 6px; }
+  .sub-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); gap: 6px; flex-wrap: wrap; }
   .actions { display: flex; gap: 6px; }
   .btn-sm {
     background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
@@ -113,17 +113,17 @@
     position: relative; border-radius: 9px; padding: 9px;
     border: 1px solid rgba(255,255,255,0.1);
     cursor: pointer; display: flex; flex-direction: column; justify-content: space-between;
-    min-height: 98px; transition: transform 0.12s ease, opacity 0.2s ease; overflow: hidden;
+    min-height: 102px; transition: transform 0.12s ease, opacity 0.2s ease; overflow: hidden;
   }
-  .tile.span-full { grid-column: span 2; min-height: 92px; }
+  .tile.span-full { grid-column: span 2; min-height: 96px; }
   .tile:active { transform: scale(0.98); }
-  .tile.dimmed { opacity: 0.2; filter: grayscale(65%); }
+  .tile.dimmed { opacity: 0.22; filter: grayscale(65%); }
 
   @keyframes rainbowGlow {
-    0% { box-shadow: 0 0 0 2px #ff0080, 0 0 12px rgba(255,0,128,0.6); border-color: #ff0080; }
-    33% { box-shadow: 0 0 0 2px #00dfd8, 0 0 12px rgba(0,223,216,0.6); border-color: #00dfd8; }
-    66% { box-shadow: 0 0 0 2px #facc15, 0 0 12px rgba(250,204,21,0.6); border-color: #facc15; }
-    100% { box-shadow: 0 0 0 2px #ff0080, 0 0 12px rgba(255,0,128,0.6); border-color: #ff0080; }
+    0% { box-shadow: 0 0 0 2px #ff0080, 0 0 14px rgba(255,0,128,0.65); border-color: #ff0080; }
+    33% { box-shadow: 0 0 0 2px #00dfd8, 0 0 14px rgba(0,223,216,0.65); border-color: #00dfd8; }
+    66% { box-shadow: 0 0 0 2px #facc15, 0 0 14px rgba(250,204,21,0.65); border-color: #facc15; }
+    100% { box-shadow: 0 0 0 2px #ff0080, 0 0 14px rgba(255,0,128,0.65); border-color: #ff0080; }
   }
   .tile.srim-buy { animation: rainbowGlow 2.4s linear infinite; z-index: 2; }
 
@@ -132,7 +132,7 @@
   .badges { display: flex; gap: 3px; flex-shrink: 0; }
   .badge { font-size: 9px; font-weight: 800; padding: 2px 4px; border-radius: 4px; color: #fff; white-space: nowrap; }
   .b-srim { background: linear-gradient(90deg, #f43f5e, #8b5cf6, #06b6d4); }
-  .b-rsi { background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.2); }
+  .b-rsi { background: rgba(0,0,0,0.52); border: 1px solid rgba(255,255,255,0.2); }
 
   .t-mid { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; margin-bottom: 6px; }
   .t-price { font-size: 13px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -143,7 +143,7 @@
   .s-lbl { width: 11px; font-weight: 800; color: rgba(255,255,255,0.9); text-align: center; flex-shrink: 0; }
   .s-track { flex: 1; height: 5px; background: rgba(0,0,0,0.38); border-radius: 3px; overflow: hidden; min-width: 24px; }
   .s-fill { height: 100%; border-radius: 3px; transition: width 0.3s ease; }
-  .s-val { width: 38px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; color: rgba(255,255,255,0.92); white-space: nowrap; flex-shrink: 0; }
+  .s-val { width: 40px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; color: rgba(255,255,255,0.92); white-space: nowrap; flex-shrink: 0; }
 
   .list-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
   .list-title { font-size: 13px; font-weight: 900; margin-bottom: 8px; display: flex; justify-content: space-between; }
@@ -198,7 +198,7 @@
 <header>
   <div class="header-inner">
     <div class="top-row">
-      <div class="brand">🔥 KRX 수급 트리맵 <span class="ver">LIVE</span></div>
+      <div class="brand">🔥 KRX 수급 트리맵 <span class="ver">FULL</span></div>
       <div class="top-controls">
         <button id="soundBtn" class="pill-btn sound-on" onclick="toggleSound()">
           <span id="soundIcon">🔊</span>
@@ -295,19 +295,19 @@ function playAlertTone(kind = "signal") {
     if (audioCtx.state === "suspended") audioCtx.resume();
 
     const now = audioCtx.currentTime;
-    const notes = kind === "toggle" ? [660] : [587.33, 880];
+    const notes = kind === "toggle" ? [660] : [587.33, 880, 1174.66];
     notes.forEach((freq, idx) => {
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = "triangle";
-      osc.frequency.setValueAtTime(freq, now + idx * 0.12);
-      gain.gain.setValueAtTime(0.001, now + idx * 0.12);
-      gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.12 + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.12 + 0.24);
+      osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+      gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+      gain.gain.exponentialRampToValueAtTime(0.15, now + idx * 0.11 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.25);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
-      osc.start(now + idx * 0.12);
-      osc.stop(now + idx * 0.12 + 0.25);
+      osc.start(now + idx * 0.11);
+      osc.stop(now + idx * 0.11 + 0.26);
     });
   } catch {}
 }
