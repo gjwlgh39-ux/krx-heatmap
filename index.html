@@ -198,7 +198,7 @@
 <header>
   <div class="header-inner">
     <div class="top-row">
-      <div class="brand">🔥 KRX 수급 트리맵 <span class="ver">FULL</span></div>
+      <div class="brand">KRX 수급 트리맵 <span class="ver">FULL</span></div>
       <div class="top-controls">
         <button id="soundBtn" class="pill-btn sound-on" onclick="toggleSound()">
           <span id="soundIcon">🔊</span>
@@ -213,8 +213,8 @@
     <div class="sub-row">
       <span id="lastUpdate">데이터 연결 중...</span>
       <div class="actions">
-        <button class="btn-sm" onclick="refreshData()">🔄 갱신</button>
-        <button class="btn-sm btn-rainbow" onclick="triggerTestPopup()">✨ 시그널+소리</button>
+        <button class="btn-sm" onclick="refreshData()">갱신</button>
+        <button class="btn-sm btn-rainbow" onclick="triggerTestPopup()">시그널+소리</button>
       </div>
     </div>
   </div>
@@ -231,8 +231,8 @@
 
   <div class="filter-bar" id="filterBar">
     <button class="f-chip active" onclick="setFilter('all', this)">전체</button>
-    <button class="f-chip" onclick="setFilter('twin', this)">🔥 외인+기관 쌍끌이</button>
-    <button class="f-chip" onclick="setFilter('srim', this)">✨ S-RIM 저평가</button>
+    <button class="f-chip" onclick="setFilter('twin', this)">외인+기관 쌍끌이</button>
+    <button class="f-chip" onclick="setFilter('srim', this)">S-RIM 저평가</button>
     <button class="f-chip" onclick="setFilter('foreign', this)">외인 순매수</button>
     <button class="f-chip" onclick="setFilter('inst', this)">기관 순매수</button>
     <button class="f-chip" onclick="setFilter('oversold', this)">RSI 과매도(≤35)</button>
@@ -288,7 +288,7 @@ let audioCtx = null;
 let lastPopupSig = "";
 let isInitialLoad = true;
 
-function playAlertTone(kind = "signal") {
+function playAlertTone(kind) {
   if (!soundEnabled) return;
   try {
     const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -310,7 +310,7 @@ function playAlertTone(kind = "signal") {
       osc.start(now + idx * 0.11);
       osc.stop(now + idx * 0.11 + 0.26);
     });
-  } catch {}
+  } catch (e) {}
 }
 
 function toggleSound() {
@@ -336,7 +336,7 @@ function calcSRIM(s) {
   const discount = ((fairPrice - s.price) / fairPrice) * 100;
   return {
     weightedRoe: weightedRoe.toFixed(1),
-    fairPrice,
+    fairPrice: fairPrice,
     discount: Number(discount.toFixed(1)),
     isBuy: s.price > 0 && s.price <= fairPrice * 0.85
   };
@@ -345,9 +345,9 @@ function calcSRIM(s) {
 function getTileBg(rate) {
   const abs = Math.min(Math.abs(rate), 6);
   const alpha = 0.25 + (abs / 6) * 0.6;
-  if (rate > 0.05) return `rgba(225, 29, 72, ${alpha.toFixed(2)})`;
-  if (rate < -0.05) return `rgba(37, 99, 235, ${alpha.toFixed(2)})`;
-  return `rgba(51, 65, 85, 0.55)`;
+  if (rate > 0.05) return "rgba(225, 29, 72, " + alpha.toFixed(2) + ")";
+  if (rate < -0.05) return "rgba(37, 99, 235, " + alpha.toFixed(2) + ")";
+  return "rgba(51, 65, 85, 0.55)";
 }
 
 function matchesFilter(s) {
@@ -386,15 +386,14 @@ function renderSummary() {
   const rTotal = STOCKS.reduce((a, b) => a + b.supply.retail, 0);
   const srimCount = STOCKS.filter(s => calcSRIM(s).isBuy).length;
 
-  const fmt = (v) => `${v > 0 ? '+' : ''}${Math.round(v)}억`;
-  const col = (v) => v > 0 ? '#fb7185' : (v < 0 ? '#60a5fa' : '#cbd5e1');
+  const fmt = v => (v > 0 ? "+" : "") + Math.round(v) + "억";
+  const col = v => (v > 0 ? "#fb7185" : (v < 0 ? "#60a5fa" : "#cbd5e1"));
 
-  document.getElementById("summaryGrid").innerHTML = `
-    <div class="sum-box"><div class="sum-lbl">외국인 합계</div><div class="sum-val" style="color:${col(fTotal)}">${fmt(fTotal)}</div></div>
-    <div class="sum-box"><div class="sum-lbl">기관 합계</div><div class="sum-val" style="color:${col(iTotal)}">${fmt(iTotal)}</div></div>
-    <div class="sum-box"><div class="sum-lbl">개인 합계</div><div class="sum-val" style="color:${col(rTotal)}">${fmt(rTotal)}</div></div>
-    <div class="sum-box"><div class="sum-lbl">S-RIM 매수</div><div class="sum-val" style="color:#34d399">${srimCount}종목</div></div>
-  `;
+  document.getElementById("summaryGrid").innerHTML =
+    '<div class="sum-box"><div class="sum-lbl">외국인 합계</div><div class="sum-val" style="color:' + col(fTotal) + '">' + fmt(fTotal) + '</div></div>' +
+    '<div class="sum-box"><div class="sum-lbl">기관 합계</div><div class="sum-val" style="color:' + col(iTotal) + '">' + fmt(iTotal) + '</div></div>' +
+    '<div class="sum-box"><div class="sum-lbl">개인 합계</div><div class="sum-val" style="color:' + col(rTotal) + '">' + fmt(rTotal) + '</div></div>' +
+    '<div class="sum-box"><div class="sum-lbl">S-RIM 매수</div><div class="sum-val" style="color:#34d399">' + srimCount + '종목</div></div>';
 }
 
 function renderHeatmap() {
@@ -415,48 +414,51 @@ function renderHeatmap() {
 
       const bar = (lbl, val, color) => {
         const pct = Math.min(100, Math.round((Math.abs(val) / maxSup) * 100));
-        return `
-          <div class="s-row">
-            <span class="s-lbl">${lbl}</span>
-            <div class="s-track"><div class="s-fill" style="width:${pct}%; background:${val >= 0 ? color : '#64748b'};"></div></div>
-            <span class="s-val">${val > 0 ? '+' : ''}${val}억</span>
-          </div>`;
+        return (
+          '<div class="s-row">' +
+            '<span class="s-lbl">' + lbl + '</span>' +
+            '<div class="s-track"><div class="s-fill" style="width:' + pct + '%; background:' + (val >= 0 ? color : "#64748b") + ';"></div></div>' +
+            '<span class="s-val">' + (val > 0 ? "+" : "") + val + '억</span>' +
+          '</div>'
+        );
       };
 
-      return `
-        <div class="tile ${isHero ? 'span-full' : ''} ${srim.isBuy ? 'srim-buy' : ''} ${matched ? '' : 'dimmed'}"
-             style="background:${getTileBg(s.changeRate)};"
-             onclick="openDetail('${s.code}')">
-          <div class="t-top">
-            <div class="t-name">${s.name}</div>
-            <div class="badges">
-              ${srim.isBuy ? '<span class="badge b-srim">S-RIM</span>' : ''}
-              <span class="badge b-rsi">R${Math.round(s.rsi)}</span>
-            </div>
-          </div>
-          <div class="t-mid">
-            <span class="t-price">${s.price.toLocaleString()}</span>
-            <span class="t-rate">${s.changeRate > 0 ? '+' : ''}${s.changeRate.toFixed(2)}%</span>
-          </div>
-          <div class="supply-bars">
-            ${bar('외', s.supply.foreign, 'var(--foreign)')}
-            ${bar('기', s.supply.inst, 'var(--inst)')}
-            ${bar('개', s.supply.retail, 'var(--retail)')}
-          </div>
-        </div>`;
+      return (
+        '<div class="tile ' + (isHero ? "span-full " : "") + (srim.isBuy ? "srim-buy " : "") + (matched ? "" : "dimmed") + '" ' +
+             'style="background:' + getTileBg(s.changeRate) + ';" ' +
+             'onclick="openDetail(\'' + s.code + '\')">' +
+          '<div class="t-top">' +
+            '<div class="t-name">' + s.name + '</div>' +
+            '<div class="badges">' +
+              (srim.isBuy ? '<span class="badge b-srim">S-RIM</span>' : "") +
+              '<span class="badge b-rsi">R' + Math.round(s.rsi) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="t-mid">' +
+            '<span class="t-price">' + s.price.toLocaleString() + '</span>' +
+            '<span class="t-rate">' + (s.changeRate > 0 ? "+" : "") + s.changeRate.toFixed(2) + '%</span>' +
+          '</div>' +
+          '<div class="supply-bars">' +
+            bar("외", s.supply.foreign, "var(--foreign)") +
+            bar("기", s.supply.inst, "var(--inst)") +
+            bar("개", s.supply.retail, "var(--retail)") +
+          '</div>' +
+        '</div>'
+      );
     }).join("");
 
-    return `
-      <div class="sector-card">
-        <div class="sector-head">
-          <span class="sector-name">${sec}</span>
-          <span class="sector-meta">외 ${fSum > 0 ? '+' : ''}${fSum}억 · 기 ${iSum > 0 ? '+' : ''}${iSum}억</span>
-        </div>
-        <div class="tile-grid">${tiles}</div>
-      </div>`;
+    return (
+      '<div class="sector-card">' +
+        '<div class="sector-head">' +
+          '<span class="sector-name">' + sec + '</span>' +
+          '<span class="sector-meta">외 ' + (fSum > 0 ? "+" : "") + fSum + '억 · 기 ' + (iSum > 0 ? "+" : "") + iSum + '억</span>' +
+        '</div>' +
+        '<div class="tile-grid">' + tiles + '</div>' +
+      '</div>'
+    );
   }).join("");
 
-  container.innerHTML = `<div class="heatmap-grid">${cards}</div>`;
+  container.innerHTML = '<div class="heatmap-grid">' + cards + '</div>';
 }
 
 function renderThemes() {
@@ -466,23 +468,24 @@ function renderThemes() {
     const fSum = list.reduce((a, b) => a + b.supply.foreign, 0);
     const iSum = list.reduce((a, b) => a + b.supply.inst, 0);
     const leader = [...list].sort((a, b) => b.changeRate - a.changeRate)[0];
-    return { sec, avg, fSum, iSum, leader };
+    return { sec: sec, avg: avg, fSum: fSum, iSum: iSum, leader: leader };
   }).sort((a, b) => b.avg - a.avg);
 
-  document.getElementById("view-themes").innerHTML = `
-    <div class="list-card">
-      <div class="list-title"><span>🔥 섹터별 강도 & 주도주</span><span style="font-size:11px;color:var(--muted)">평균 등락률 순</span></div>
-      ${sectors.map(t => `
-        <div class="list-row" onclick="openDetail('${t.leader.code}')">
-          <div>
-            <div style="font-weight:800;font-size:13px;">${t.sec} <span style="font-size:11px;color:#38bdf8;font-weight:600;">(주도: ${t.leader.name})</span></div>
-            <div style="font-size:11px;color:var(--muted);margin-top:2px;">외인 ${t.fSum > 0 ? '+' : ''}${Math.round(t.fSum)}억 · 기관 ${t.iSum > 0 ? '+' : ''}${Math.round(t.iSum)}억</div>
-          </div>
-          <div style="font-weight:900;font-size:14px;color:${t.avg >= 0 ? '#fb7185' : '#60a5fa'};">
-            ${t.avg > 0 ? '+' : ''}${t.avg.toFixed(2)}%
-          </div>
-        </div>`).join("")}
-    </div>`;
+  document.getElementById("view-themes").innerHTML =
+    '<div class="list-card">' +
+      '<div class="list-title"><span>섹터별 강도 & 주도주</span><span style="font-size:11px;color:var(--muted)">평균 등락률 순</span></div>' +
+      sectors.map(t =>
+        '<div class="list-row" onclick="openDetail(\'' + t.leader.code + '\')">' +
+          '<div>' +
+            '<div style="font-weight:800;font-size:13px;">' + t.sec + ' <span style="font-size:11px;color:#38bdf8;font-weight:600;">(주도: ' + t.leader.name + ')</span></div>' +
+            '<div style="font-size:11px;color:var(--muted);margin-top:2px;">외인 ' + (t.fSum > 0 ? "+" : "") + Math.round(t.fSum) + '억 · 기관 ' + (t.iSum > 0 ? "+" : "") + Math.round(t.iSum) + '억</div>' +
+          '</div>' +
+          '<div style="font-weight:900;font-size:14px;color:' + (t.avg >= 0 ? "#fb7185" : "#60a5fa") + ';">' +
+            (t.avg > 0 ? "+" : "") + t.avg.toFixed(2) + '%' +
+          '</div>' +
+        '</div>'
+      ).join("") +
+    '</div>';
 }
 
 function renderAlerts() {
@@ -490,85 +493,87 @@ function renderAlerts() {
   const twin = STOCKS.filter(s => s.supply.foreign > 30 && s.supply.inst > 20);
   const oversold = STOCKS.filter(s => s.rsi <= 35);
 
-  document.getElementById("view-alerts").innerHTML = `
-    <div class="list-card">
-      <div class="list-title"><span>✨ 사경인 S-RIM 매수 구간 (15%+ 저평가)</span></div>
-      ${buys.length ? buys.map(s => {
+  document.getElementById("view-alerts").innerHTML =
+    '<div class="list-card">' +
+      '<div class="list-title"><span>사경인 S-RIM 매수 구간 (15%+ 저평가)</span></div>' +
+      (buys.length ? buys.map(s => {
         const r = calcSRIM(s);
-        return `<div class="list-row" onclick="openDetail('${s.code}')">
-          <div><b>${s.name}</b> <span style="font-size:11px;color:var(--muted)">${s.price.toLocaleString()}원</span></div>
-          <div style="color:#34d399;font-weight:800;font-size:12px;">적정가 ${r.fairPrice.toLocaleString()}원 (-${r.discount}%)</div>
-        </div>`;
-      }).join("") : '<div style="font-size:12px;color:var(--muted);padding:6px 0;">해당 종목 없음</div>'}
-    </div>
-    <div class="list-card">
-      <div class="list-title"><span>🚀 외인 + 기관 쌍끌이 순매수</span></div>
-      ${twin.length ? twin.map(s => `
-        <div class="list-row" onclick="openDetail('${s.code}')">
-          <b>${s.name}</b>
-          <span style="color:#fbbf24;font-weight:800;font-size:12px;">외 +${s.supply.foreign}억 / 기 +${s.supply.inst}억</span>
-        </div>`).join("") : '<div style="font-size:12px;color:var(--muted);padding:6px 0;">해당 종목 없음</div>'}
-    </div>
-    <div class="list-card">
-      <div class="list-title"><span>📉 일봉 RSI 과매도 구간 (RSI ≤ 35)</span></div>
-      ${oversold.length ? oversold.map(s => `
-        <div class="list-row" onclick="openDetail('${s.code}')">
-          <b>${s.name}</b>
-          <span style="color:#60a5fa;font-weight:800;font-size:12px;">RSI ${s.rsi}</span>
-        </div>`).join("") : '<div style="font-size:12px;color:var(--muted);padding:6px 0;">해당 종목 없음</div>'}
-    </div>`;
+        return '<div class="list-row" onclick="openDetail(\'' + s.code + '\')">' +
+          '<div><b>' + s.name + '</b> <span style="font-size:11px;color:var(--muted)">' + s.price.toLocaleString() + '원</span></div>' +
+          '<div style="color:#34d399;font-weight:800;font-size:12px;">적정가 ' + r.fairPrice.toLocaleString() + '원 (-' + r.discount + '%)</div>' +
+        '</div>';
+      }).join("") : '<div style="font-size:12px;color:var(--muted);padding:6px 0;">해당 종목 없음</div>') +
+    '</div>' +
+    '<div class="list-card">' +
+      '<div class="list-title"><span>외인 + 기관 쌍끌이 순매수</span></div>' +
+      (twin.length ? twin.map(s =>
+        '<div class="list-row" onclick="openDetail(\'' + s.code + '\')">' +
+          '<b>' + s.name + '</b>' +
+          '<span style="color:#fbbf24;font-weight:800;font-size:12px;">외 +' + s.supply.foreign + '억 / 기 +' + s.supply.inst + '억</span>' +
+        '</div>'
+      ).join("") : '<div style="font-size:12px;color:var(--muted);padding:6px 0;">해당 종목 없음</div>') +
+    '</div>' +
+    '<div class="list-card">' +
+      '<div class="list-title"><span>일봉 RSI 과매도 구간 (RSI ≤ 35)</span></div>' +
+      (oversold.length ? oversold.map(s =>
+        '<div class="list-row" onclick="openDetail(\'' + s.code + '\')">' +
+          '<b>' + s.name + '</b>' +
+          '<span style="color:#60a5fa;font-weight:800;font-size:12px;">RSI ' + s.rsi + '</span>' +
+        '</div>'
+      ).join("") : '<div style="font-size:12px;color:var(--muted);padding:6px 0;">해당 종목 없음</div>') +
+    '</div>';
 }
 
-function openDetail(code, isTestPopup = false) {
+function openDetail(code, isTestPopup) {
   const s = STOCKS.find(x => x.code === code) || STOCKS[0];
   const r = calcSRIM(s);
   const box = document.getElementById("modalBox");
   box.className = "modal" + (r.isBuy || isTestPopup ? " rainbow-border" : "");
 
   document.getElementById("mName").innerText = s.name;
-  document.getElementById("mCode").innerText = `${s.code} · ${s.sector} · 시총 약 ${s.mcap}조`;
-  document.getElementById("mPriceBox").innerHTML = `
-    <div style="font-size:17px;font-weight:900;">${s.price.toLocaleString()}원</div>
-    <div style="font-size:12px;font-weight:800;color:${s.changeRate >= 0 ? '#fb7185' : '#60a5fa'};">
-      ${s.changeRate > 0 ? '+' : ''}${s.changeRate.toFixed(2)}%
-    </div>`;
+  document.getElementById("mCode").innerText = s.code + " · " + s.sector + " · 시총 약 " + s.mcap + "조";
+  document.getElementById("mPriceBox").innerHTML =
+    '<div style="font-size:17px;font-weight:900;">' + s.price.toLocaleString() + '원</div>' +
+    '<div style="font-size:12px;font-weight:800;color:' + (s.changeRate >= 0 ? "#fb7185" : "#60a5fa") + ';">' +
+      (s.changeRate > 0 ? "+" : "") + s.changeRate.toFixed(2) + '%' +
+    '</div>';
 
   const maxSup = Math.max(50, Math.abs(s.supply.foreign), Math.abs(s.supply.inst), Math.abs(s.supply.retail));
   const supBar = (lbl, val, color) => {
     const pct = Math.min(100, Math.round((Math.abs(val) / maxSup) * 100));
-    return `
-      <div class="s-row" style="font-size:11px;margin-bottom:5px;">
-        <span style="width:36px;font-weight:700;color:#cbd5e1;">${lbl}</span>
-        <div class="s-track" style="height:7px;"><div class="s-fill" style="width:${pct}%;background:${val >= 0 ? color : '#64748b'};"></div></div>
-        <span style="width:54px;text-align:right;font-weight:800;color:${val >= 0 ? '#f8fafc' : '#94a3b8'};">${val > 0 ? '+' : ''}${val}억</span>
-      </div>`;
+    return (
+      '<div class="s-row" style="font-size:11px;margin-bottom:5px;">' +
+        '<span style="width:36px;font-weight:700;color:#cbd5e1;">' + lbl + '</span>' +
+        '<div class="s-track" style="height:7px;"><div class="s-fill" style="width:' + pct + '%;background:' + (val >= 0 ? color : "#64748b") + ';"></div></div>' +
+        '<span style="width:54px;text-align:right;font-weight:800;color:' + (val >= 0 ? "#f8fafc" : "#94a3b8") + ';">' + (val > 0 ? "+" : "") + val + '억</span>' +
+      '</div>'
+    );
   };
 
   const rsiState = s.rsi <= 30 ? "과매도" : (s.rsi >= 70 ? "과매수" : "중립");
   const rsiPos = Math.max(2, Math.min(98, s.rsi));
 
-  document.getElementById("mBody").innerHTML = `
-    <div class="m-sec">
-      <div class="m-sec-title">📊 당일 추정 수급 (순매수 억원)</div>
-      ${supBar('외국인', s.supply.foreign, 'var(--foreign)')}
-      ${supBar('기관', s.supply.inst, 'var(--inst)')}
-      ${supBar('개인', s.supply.retail, 'var(--retail)')}
-    </div>
-    <div class="m-sec">
-      <div class="m-sec-title">💎 사경인 S-RIM 적정가 분석 ${r.isBuy ? '<span style="color:#34d399;float:right;">✨ 매수 구간</span>' : ''}</div>
-      <div class="m-row"><span>S-RIM 적정주가</span><b style="color:#38bdf8;">${r.fairPrice.toLocaleString()}원</b></div>
-      <div class="m-row"><span>현재가 대비 괴리율(안전마진)</span><b style="color:${r.discount >= 15 ? '#34d399' : '#f8fafc'};">${r.discount}%</b></div>
-      <div class="m-row"><span>3:2:1 가중평균 ROE</span><b>${r.weightedRoe}% (요구수익률 ${K_RATE}%)</b></div>
-      <div class="m-row"><span>지배주주지분 / 유통주식수</span><b>${(s.equity/10000).toFixed(1)}조 / ${((s.shares - s.treasury)/100).toFixed(0)}백만주</b></div>
-    </div>
-    <div class="m-sec">
-      <div class="m-sec-title">📈 일봉 RSI(14): <b style="color:#fff">${s.rsi} (${rsiState})</b></div>
-      <div class="rsi-track"><div class="rsi-pin" style="left:${rsiPos}%"></div></div>
-      <div class="rsi-labels"><span>0 (과매도)</span><span>30</span><span>50</span><span>70</span><span>100 (과매수)</span></div>
-    </div>
-  `;
+  document.getElementById("mBody").innerHTML =
+    '<div class="m-sec">' +
+      '<div class="m-sec-title">당일 추정 수급 (순매수 억원)</div>' +
+      supBar("외국인", s.supply.foreign, "var(--foreign)") +
+      supBar("기관", s.supply.inst, "var(--inst)") +
+      supBar("개인", s.supply.retail, "var(--retail)") +
+    '</div>' +
+    '<div class="m-sec">' +
+      '<div class="m-sec-title">사경인 S-RIM 적정가 분석 ' + (r.isBuy ? '<span style="color:#34d399;float:right;">매수 구간</span>' : "") + '</div>' +
+      '<div class="m-row"><span>S-RIM 적정주가</span><b style="color:#38bdf8;">' + r.fairPrice.toLocaleString() + '원</b></div>' +
+      '<div class="m-row"><span>현재가 대비 괴리율(안전마진)</span><b style="color:' + (r.discount >= 15 ? "#34d399" : "#f8fafc") + ';">' + r.discount + '%</b></div>' +
+      '<div class="m-row"><span>3:2:1 가중평균 ROE</span><b>' + r.weightedRoe + '% (요구수익률 ' + K_RATE + '%)</b></div>' +
+      '<div class="m-row"><span>지배주주지분 / 유통주식수</span><b>' + (s.equity/10000).toFixed(1) + '조 / ' + ((s.shares - s.treasury)/100).toFixed(0) + '백만주</b></div>' +
+    '</div>' +
+    '<div class="m-sec">' +
+      '<div class="m-sec-title">일봉 RSI(14): <b style="color:#fff">' + s.rsi + ' (' + rsiState + ')</b></div>' +
+      '<div class="rsi-track"><div class="rsi-pin" style="left:' + rsiPos + '%"></div></div>' +
+      '<div class="rsi-labels"><span>0 (과매도)</span><span>30</span><span>50</span><span>70</span><span>100 (과매수)</span></div>' +
+    '</div>';
 
-  document.getElementById("mNaverLink").href = `https://m.stock.naver.com/domestic/stock/${s.code}/total`;
+  document.getElementById("mNaverLink").href = "https://m.stock.naver.com/domestic/stock/" + s.code + "/total";
   document.getElementById("modalBg").classList.add("open");
 }
 
@@ -580,4 +585,89 @@ function triggerTestPopup() {
 }
 
 function switchTab(name, el) {
-  document.querySelectorAll(".tab").forEach(t
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  el.classList.add("active");
+  document.getElementById("filterBar").style.display = name === "heatmap" ? "flex" : "none";
+  ["heatmap", "themes", "alerts"].forEach(v => {
+    document.getElementById("view-" + v).style.display = v === name ? "block" : "none";
+  });
+}
+
+function setFilter(f, el) {
+  activeFilter = f;
+  document.querySelectorAll(".f-chip").forEach(c => c.classList.remove("active"));
+  el.classList.add("active");
+  renderHeatmap();
+}
+
+async function fetchLive() {
+  const dot = document.getElementById("modeDot");
+  dot.className = "dot loading";
+  try {
+    const codes = STOCKS.map(s => s.code).join(",");
+    const res = await fetch("/api/quotes?codes=" + codes);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const json = await res.json();
+    let updated = 0;
+    STOCKS.forEach(s => {
+      const d = json.data && json.data[s.code];
+      if (d && !d.error && d.price > 0) {
+        s.price = d.price;
+        s.changeRate = d.changeRate;
+        s.supply = d.supply;
+        s.rsi = d.rsi;
+        updated++;
+      }
+    });
+    if (updated === 0) throw new Error("데이터 비어있음");
+    dot.className = "dot live";
+    document.getElementById("lastUpdate").innerText = "실시간 갱신: " + new Date().toLocaleTimeString() + " (" + updated + "종목)";
+    checkAutoAlert();
+  } catch (e) {
+    dot.className = "dot";
+    document.getElementById("lastUpdate").innerText = "연결 실패 (" + e.message + ")";
+  }
+  renderAll();
+}
+
+function runSimulation() {
+  STOCKS.forEach(s => {
+    const delta = (Math.random() - 0.49) * 0.7;
+    s.changeRate = Number((s.changeRate + delta).toFixed(2));
+    s.price = Math.max(1000, Math.round(s.price * (1 + delta / 100) / 100) * 100);
+    s.supply.foreign = Number((s.supply.foreign + (Math.random() - 0.5) * 14).toFixed(1));
+    s.supply.inst = Number((s.supply.inst + (Math.random() - 0.5) * 9).toFixed(1));
+    s.supply.retail = Number((-s.supply.foreign - s.supply.inst).toFixed(1));
+  });
+  document.getElementById("lastUpdate").innerText = "시뮬레이션: " + new Date().toLocaleTimeString();
+  checkAutoAlert();
+  renderAll();
+}
+
+function renderAll() { renderSummary(); renderHeatmap(); renderThemes(); renderAlerts(); }
+function refreshData() { isLive ? fetchLive() : runSimulation(); }
+
+function toggleMode() {
+  isLive = !isLive;
+  isInitialLoad = true;
+  document.getElementById("modeText").innerText = isLive ? "실시간 네이버" : "시뮬레이션";
+  document.getElementById("modeDot").className = isLive ? "dot live" : "dot";
+  startLoop();
+}
+
+function startLoop() {
+  if (timer) clearInterval(timer);
+  refreshData();
+  timer = setInterval(refreshData, isLive ? 15000 : 3000);
+}
+
+window.addEventListener("error", function(ev) {
+  const el = document.getElementById("lastUpdate");
+  if (el) el.innerText = "스크립트 오류: " + (ev.message || "확인 필요");
+});
+
+renderAll();
+startLoop();
+</script>
+</body>
+</html>
